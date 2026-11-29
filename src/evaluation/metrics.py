@@ -12,8 +12,11 @@ def calculatePrecision(relevancies: list[bool], query: Query):
 
 def calculateMRR(relevancies: list[bool]):
     # Find rank of first relevant result
-    rank = relevancies.index(True) + 1
-    return 1/rank
+    if True in relevancies:
+        rank = relevancies.index(True) + 1
+        return 1/rank
+    else:
+        return 0
 
 def Evaluate(relevancies: list[list[bool]], queries: list[Query]):
     assert len(relevancies) == len(queries), 'The number of relevant passages must match the number of queries'
