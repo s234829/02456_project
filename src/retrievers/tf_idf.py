@@ -59,12 +59,6 @@ class TFIDF(Retriever):
         Returns a dict with terms and counts of how many documents the term occurs in (counted once per document).
         """
         DF = defaultdict(int)
-        # for term in self.corpus_vocabulary:
-        #     for doc in self.index.GetDocuments():
-        #         doc_terms = self.GetDocumentVocabulary(doc)
-        #         if term in doc_terms:
-        #             DF[term] += 1
-
         for doc in self.index.GetDocuments():
             doc_terms = self.GetDocumentVocabulary(doc)
 
@@ -72,7 +66,7 @@ class TFIDF(Retriever):
                 DF[term] += 1
         print("Done with DF")
         return DF
-        return DF
+
         # raise NotImplementedError()
        
     
@@ -170,8 +164,3 @@ class TFIDF(Retriever):
         scores = query_vectors.dot(self.tfidf_matrix.T).toarray() # n_queries x n_documents
         return scores
 
-
-if __name__ == "__main__":
-    TFIDF([{'text': ["score", "what what is this", "this is a boring teacher"],
-                                  'document_id': [0,1,2]}])
-    

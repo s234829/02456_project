@@ -24,7 +24,6 @@ def main(cfg):
                         for idx in range(corpus.val.num_rows)
                     ]
 
-    
     ### Initialize TF-IDF class
     documents=corpus.all_documents
     tf_idf = TFIDF(documents)

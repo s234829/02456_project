@@ -1,0 +1,14 @@
+defaults:
+  - _self_  # Hydra magic
+  - dataset: fiqa
+  - retriever: bm25
+
+
+device: cpu
+base_path: "."
+top_k: 10
+
+# Keep Hydra in the current directory to ensure relative paths are correct
+hydra:
+  run:
+    dir: "outputs/bm25/"  # Separate directory for evaluation outputs

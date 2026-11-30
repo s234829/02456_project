@@ -15,4 +15,13 @@ class DPRLoss(nn.Module):
 
         Returns: A 1d torch tensor 
         """
-        raise NotImplementedError()
+        B = queries.shape[0]
+        numerator = torch.exp(self.f(documents).T @ self.g(queries))
+        denominator = torch.sum(torch.exp(self.f(documents).T @ self.g(queries)))
+
+        return -torch.log(numerator/denominator)
+        # raise NotImplementedError()
+
+    # fast calculate:
+    # def calculate_dpr_loss(matching_score,labels):
+    #     return F.nll_loss(input=F.log_softmax(matching_score,dim=1),target=labels)
