@@ -82,6 +82,7 @@ class Corpus:
             self.ds[key] = self.ds[key].rename_column(column_mapping[self.dataset_name], 'text')
             if self.dataset_name == 'squad':
                 self.ds[key] = self.ds[key].map(fix_squad_text, batched=True, batch_size=256)
+            self.ds[key] = self.ds[key].filter(lambda ex: all(p.strip() for p in ex['text']))
         return self.ds
 
     def __assign_ids(self):

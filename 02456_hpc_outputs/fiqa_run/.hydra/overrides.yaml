@@ -1,4 +1,0 @@
-- dataset=fiqa
-- device=cuda
-- training.batch_size=32
-- training.epochs=1

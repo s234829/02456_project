@@ -5,20 +5,23 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "02456_retrieval_project"
 version = "0.0.1"
-
-description = "Codebase for graph algorithms."
+description = "Retrieval project for 02456 Deep Learning."
 readme = "README.md"
 requires-python = ">=3.10"
+dynamic = ["dependencies"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
 ]
 
-[tool.setuptools]
-packages = ["src"]
-
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "requirements.txt" }]
 
 [tool.ruff]
 line-length = 120

@@ -61,12 +61,7 @@ def run_dataset(cfg):
         feed_forward_dim=cfg.model.feed_forward_dim,
     ).to(device)
 
-    document_encoder = TransformerEncoder(
-        n_layers=cfg.model.n_layers,
-        n_heads=cfg.model.n_heads,
-        embedding_dim=cfg.model.emb_dim,
-        feed_forward_dim=cfg.model.feed_forward_dim,
-    ).to(device)
+    document_encoder = query_encoder
 
     trainer = Trainer()
     query_encoder, document_encoder = trainer.train(
@@ -82,11 +77,10 @@ def run_dataset(cfg):
     tf_idf = TFIDF(documents)
     bm25 = BM25(documents)
 
-    results = {
-        "TF-IDF": evaluate("TF-IDF", tf_idf, test_queries, cfg.top_k),
-        "BM25": evaluate("BM25", bm25, test_queries, cfg.top_k),
-        "DPR": evaluate("DPR", dpr, test_queries, cfg.top_k),
-    }
+    results = {"DPR": evaluate("DPR", dpr, test_queries, cfg.top_k)}
+    if cfg.sparse:
+        results["TF-IDF"] = evaluate("TF-IDF", TFIDF(documents), test_queries, cfg.top_k)
+        results["BM25"] = evaluate("BM25", BM25(documents), test_queries, cfg.top_k)
 
     output_directory = Path(HydraConfig.get().runtime.output_dir)
     output_directory.mkdir(parents=True, exist_ok=True)

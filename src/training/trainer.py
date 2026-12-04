@@ -16,8 +16,7 @@ class Trainer:
         learning_rate: float,
     ):
         optimizer = torch.optim.Adam(
-            list(query_encoder.parameters())
-            + list(document_encoder.parameters()),
+            query_encoder.parameters(),
             lr=learning_rate,
         )
 

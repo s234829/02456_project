@@ -151,3 +151,4 @@ class TransformerEncoder(nn.Module):
             self.attention_maps.append(attention_layer.attention)
 
         return self.pool(x, mask)
+

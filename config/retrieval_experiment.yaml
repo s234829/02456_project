@@ -20,3 +20,5 @@ hydra:
   sweep:
     dir: "outputs/dpr/multirun"
     subdir: "${dataset.name}"
+
+sparse: true
