@@ -1,60 +1,118 @@
 from src.retrievers.models.encoder import TransformerEncoder
 from src.retrievers.base_retriever import Retriever
-# temp while encoderes are not coded 
-from transformers import (
-    DPRContextEncoder,
-    DPRQuestionEncoder
-)
+from src.data_utils.document import Document
 import faiss
+import torch
+
 
 class DPR(Retriever):
-    def __init__(self, cfg):
+    def __init__(self, cfg, documents, query_encoder=None, document_encoder=None):
         self.cfg = cfg
-        self.__load_models()
-        self.__BuildIndex()
-        self.__BuildIndex_faiss()
+        self.__load_models(query_encoder, document_encoder)
         self.index_id_to_db_id = []
+        self.index_documents = []
+        self.index_faiss = self.__BuildIndex(documents)
     
-    def __load_models(self):
-        # n_heads, n_layers, emb_in, hidden_dim, feed_forward_dim
-        # query_encoder = TransformerEncoder(...)
-        # document_encoder = TransformerEncoder(...)
-        query_encoder = DPRContextEncoder()
-        document_encoder = DPRQuestionEncoder()
+    def __load_models(self, query_encoder, document_encoder):
+        if query_encoder is None:
+            query_encoder = TransformerEncoder()
 
-        query_weights_path = self.cfg.model.get('query_encoder_weights_path', None)
-        if self.cfg.model.get('query_encoder_weights_path', None):
-            query_encoder.load_state_dict(query_weights_path)
-
-        document_weights_path = self.cfg.model.get('document_encoder_weights_path', None)
-        if self.cfg.model.get('query_encoder_weights_path', None):
-            document_encoder.load_state_dict(document_weights_path)
+        if document_encoder is None:
+            document_encoder = TransformerEncoder()
 
         self.query_encoder = query_encoder
         self.document_encoder = document_encoder
 
-    def __BuildIndex_faiss(self, documents: list[dict]):
-        """
-        @param dataset: The dataset for which an index containing embeddings should be built.
-        """
+    def __BuildIndex(self, documents):
+        return self.__BuildIndex_faiss(documents)
+
+    def __BuildIndex_faiss(self, documents):
         texts = []
-        for doc in  documents["text"]:
-            if len(doc) > 1:
-                for passage in doc:
-                    texts.append(passage)
-            else:
-                texts.append(doc)
-        index_faiss = faiss.IndexFlatIP(texts.shape[1])
-        index_faiss.add(texts)
+
+        for passage_list, document_id_list in zip(
+            documents["text"],
+            documents["document_id"],
+        ):
+            for passage, document_id in zip(
+                passage_list,
+                document_id_list,
+            ):
+                texts.append(passage)
+                self.index_id_to_db_id.append(document_id)
+                self.index_documents.append(Document(passage, document_id))
+
+        passage_vectors = []
+        self.document_encoder.eval()
+
+        for start in range(0, len(texts), self.cfg.training.batch_size):
+            text_batch = texts[start:start + self.cfg.training.batch_size]
+
+            with torch.no_grad():
+                passage_vectors.append(self.document_encoder(text_batch))
+
+        passage_vectors = torch.cat(passage_vectors)
+
+        passage_vectors = (
+            passage_vectors
+            .detach()
+            .cpu()
+            .numpy()
+            .astype("float32")
+        )
+
+        index_faiss = faiss.IndexFlatIP(passage_vectors.shape[1])
+        index_faiss.add(passage_vectors)
+
         return index_faiss
 
-    def CalculateScores(self, query: str):
-        query_embedding = self.query_encoder(query)
-        D, I = self.index_faiss.search(query_embedding, k=self.cfg.top_k)
+    def CalculateScores(self, queries: list[str]):
+        self.query_encoder.eval()
+        with torch.no_grad():
+            query_vectors = self.query_encoder(queries)
 
-        db_ids = [[self.index_id_to_db_id[i] for i in query_top_idxs] for query_top_idxs in I]
-        result = [(db_ids[i], D[i]) for i in range(len(db_ids))]
+        query_vectors = (
+            query_vectors
+            .detach()
+            .cpu()
+            .numpy()
+            .astype("float32")
+        )
 
-        print(result, type(result))
-        return result
-        # raise NotImplementedError("Must overwrite")
+        scores, _ = self.index_faiss.search(
+            query_vectors,
+            min(self.cfg.top_k, self.index_faiss.ntotal),
+        )
+
+        return scores
+
+    def Lookup(self, queries: list[str], k: int) -> list[list[Document]]:
+        self.query_encoder.eval()
+        retrieved_documents = []
+
+        for start in range(0, len(queries), self.cfg.training.batch_size):
+            query_batch = queries[start:start + self.cfg.training.batch_size]
+
+            with torch.no_grad():
+                query_vectors = self.query_encoder(query_batch)
+
+            query_vectors = (
+                query_vectors
+                .detach()
+                .cpu()
+                .numpy()
+                .astype("float32")
+            )
+
+            _, positions = self.index_faiss.search(
+                query_vectors,
+                min(k, self.index_faiss.ntotal),
+            )
+
+            retrieved_documents.extend(
+                [
+                    [self.index_documents[position] for position in query_positions]
+                    for query_positions in positions
+                ]
+            )
+
+        return retrieved_documents

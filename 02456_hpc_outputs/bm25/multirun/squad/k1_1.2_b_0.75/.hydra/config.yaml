@@ -1,0 +1,7 @@
+base_path: .
+top_k: 10
+bm25:
+  k1: 1.2
+  b: 0.75
+dataset:
+  name: squad

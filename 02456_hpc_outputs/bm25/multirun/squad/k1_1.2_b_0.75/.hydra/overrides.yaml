@@ -1,0 +1,3 @@
+- dataset=squad
+- bm25.k1=1.2
+- bm25.b=0.75

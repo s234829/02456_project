@@ -1,0 +1,18 @@
+base_path: .
+device: cuda
+top_k: 10
+training:
+  train_rows: null
+  test_rows: null
+  batch_size: 32
+  epochs: 1
+  learning_rate: 0.0001
+dataset:
+  name: squad
+model:
+  pooling_type: cls
+  emb_dim: 128
+  hidden_dim: 32
+  n_heads: 4
+  n_layers: 6
+  feed_forward_dim: 768

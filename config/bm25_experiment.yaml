@@ -1,0 +1,17 @@
+defaults:
+  - _self_
+  - dataset: fiqa
+
+base_path: "."
+top_k: 10
+
+bm25:
+  k1: 1.5
+  b: 0.75
+
+hydra:
+  run:
+    dir: "outputs/bm25/${dataset.name}/k1_${bm25.k1}_b_${bm25.b}"
+  sweep:
+    dir: "outputs/bm25/multirun"
+    subdir: "${dataset.name}/k1_${bm25.k1}_b_${bm25.b}"

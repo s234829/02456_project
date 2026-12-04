@@ -1,0 +1,22 @@
+defaults:
+  - _self_
+  - dataset: fiqa
+  - model: encoder
+
+base_path: "."
+device: "cuda"
+top_k: 10
+
+training:
+  train_rows: null
+  test_rows: null
+  batch_size: 4
+  epochs: 1
+  learning_rate: 0.0001
+
+hydra:
+  run:
+    dir: "outputs/${dataset.name}_run"
+  sweep:
+    dir: "outputs/dpr/multirun"
+    subdir: "${dataset.name}"

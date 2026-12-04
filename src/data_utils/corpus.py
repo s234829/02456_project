@@ -18,10 +18,10 @@ class Corpus:
         if not os.path.exists(f'{base_dir}/{self.dataset_name}'):
             raw_data_dir = f'{base_dir}/raw'
             os.makedirs(raw_data_dir, exist_ok=True)
-            # load and process data
             self.ds = self.__load_data(base_dir=raw_data_dir)
             self.__rename_columns()
             self.relevant_ids = self.__assign_ids()
+
             os.makedirs(f'{base_dir}/{self.dataset_name}', exist_ok=True)
             DatasetDict(self.ds).save_to_disk(f'{base_dir}/{self.dataset_name}')
             with open(f'{base_dir}/{self.dataset_name}/relevant_ids.json', 'w') as f:

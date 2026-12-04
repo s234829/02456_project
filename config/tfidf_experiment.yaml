@@ -1,0 +1,13 @@
+defaults:
+  - _self_
+  - dataset: fiqa
+
+base_path: "."
+top_k: 10
+
+hydra:
+  run:
+    dir: "outputs/tfidf/${dataset.name}"
+  sweep:
+    dir: "outputs/tfidf/multirun"
+    subdir: "${dataset.name}"

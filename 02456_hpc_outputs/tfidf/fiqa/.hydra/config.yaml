@@ -1,0 +1,4 @@
+base_path: .
+top_k: 10
+dataset:
+  name: fiqa
